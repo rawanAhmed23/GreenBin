@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenBin Admin - لوحة التحكم الشاملة</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold text-success fs-4" href="#">🌱 GreenBin <span
+                    class="fs-6 text-muted">للشركات</span></a>
+            <button class="btn btn-outline-danger btn-sm px-3" id="logoutBtn">
+                <i class="bi bi-box-arrow-right me-1"></i> تسجيل الخروج
+            </button>
+        </div>
+    </nav>
+
+    <div class="container-fluid my-4 px-4">
+        <div class="row">
+
+            <div class="col-xl-2 col-md-3 mb-4">
+                <div class="card custom-card p-3 nav flex-column nav-pills shadow-sm" id="adminTabs" role="tablist"
+                    aria-orientation="vertical">
+                    <div class="text-center my-3 d-none d-md-block">
+                        <div class="bg-success text-white rounded-circle d-inline-block p-3 mb-2 shadow-sm">
+                            <i class="bi bi-shield-check fs-3"></i>
+                        </div>
+                        <h6 class="fw-bold mb-0">لوحة الإدارة</h6>
+                        <small class="text-muted">التحكم اللحظي</small>
+                    </div>
+                    <hr class="d-none d-md-block">
+                    <button class="nav-link admin-tab-btn active mb-2 text-start" id="analytics-tab"
+                        data-bs-toggle="pill" data-bs-target="#analyticsView" type="button">
+                        <i class="bi bi-pie-chart-fill me-2"></i> الإحصائيات والشارتس
+                    </button>
+                    <button class="nav-link admin-tab-btn mb-2 text-start" id="requests-tab" data-bs-toggle="pill"
+                        data-bs-target="#requestsView" type="button">
+                        <i class="bi bi-truck me-2"></i> طلبات العملاء الجارية
+                    </button>
+                    <button class="nav-link admin-tab-btn text-start" id="prices-tab" data-bs-toggle="pill"
+                        data-bs-target="#pricesView" type="button">
+                        <i class="bi bi-tags-fill me-2"></i> إدارة فئات الأسعار
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-xl-10 col-md-9">
+                <div class="tab-content" id="adminTabsContent">
+
+                    <div class="tab-pane fade show active" id="analyticsView" role="tabpanel">
+                        <div class="row mb-4 text-center">
+                            <div class="col-lg-4 col-sm-6 mb-3">
+                                <div
+                                    class="card custom-card p-4 bg-white border-start border-success border-4 shadow-sm">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="text-start">
+                                            <h6 class="text-muted mb-1">نسبة مبيعات ومشتريات العملاء</h6>
+                                            <h2 class="fw-bold text-success mb-0" id="totalPayouts">0 <small
+                                                    class="fs-6">ج.م</small></h2>
+                                        </div>
+                                        <div class="fs-1 text-success opacity-50"><i class="bi bi-cash-coin"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-sm-6 mb-3">
+                                <div
+                                    class="card custom-card p-4 bg-white border-start border-primary border-4 shadow-sm">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="text-start">
+                                            <h6 class="text-muted mb-1">إجمالي وزن النفايات المجمّعة</h6>
+                                            <h2 class="fw-bold text-primary mb-0" id="totalWeight">0 <small
+                                                    class="fs-6">كيلو</small></h2>
+                                        </div>
+                                        <div class="fs-1 text-primary opacity-50"><i class="bi bi-boxes"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-sm-12 mb-3">
+                                <div
+                                    class="card custom-card p-4 bg-white border-start border-warning border-4 shadow-sm">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="text-start">
+                                            <h6 class="text-muted mb-1">طلبات جارية قيد الانتظار</h6>
+                                            <h2 class="fw-bold text-warning mb-0" id="pendingCount">0</h2>
+                                        </div>
+                                        <div class="fs-1 text-warning opacity-50"><i class="bi bi-clock-history"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-lg-6 mb-4">
+                                <div class="card custom-card p-4 shadow-sm">
+                                    <h5 class="fw-bold mb-3 text-dark border-bottom pb-2"><i
+                                            class="bi bi-pie-chart-fill me-2 text-success"></i>توزيع الكميات حسب الفئة
+                                    </h5>
+                                    <div style="position: relative; height:320px;">
+                                        <canvas id="pieChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-6 mb-4">
+                                <div class="card custom-card p-4 shadow-sm">
+                                    <h5 class="fw-bold mb-3 text-dark border-bottom pb-2"><i
+                                            class="bi bi-truck me-2 text-primary"></i>مخطط حجم الشحنات الجارية والمناديب
+                                    </h5>
+                                    <div style="position: relative; height:320px;">
+                                        <canvas id="ganttChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="requestsView" role="tabpanel">
+                        <div class="card custom-card p-4 shadow-sm">
+                            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
+                                <h4 class="fw-bold text-success mb-0"><i class="bi bi-list-stars me-2"></i>طلبات التجميع
+                                    الواردة من العميل لايف</h4>
+
+                                <div class="d-flex align-items-center gap-2">
+                                    <select id="categoryFilter" class="form-select d-inline-block w-auto shadow-sm">
+                                        <option value="all">كل الفئات</option>
+                                    </select>
+                                    <select id="statusFilter" class="form-select d-inline-block w-auto ms-2">
+                                        <option value="all">كل الحالات</option>
+                                        <option value="Pending">قيد الانتظار (Pending)</option>
+                                        <option value="Accepted">تم القبول (Accepted)</option>
+                                        <option value="Completed">تم الاستلام (Completed)</option>
+                                    </select>
+                                    <span
+                                        class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill fs-6 flex-shrink-0">تحديث
+                                        تلقائي مفعّل 🟢</span>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>اسم العميل</th>
+                                            <th>رقم التواصل</th>
+                                            <th>النوع والوزن</th>
+                                            <th>الحساب المتوقع</th>
+                                            <th>العنوان (Location)</th>
+                                            <th>اليوم المقترح</th>
+                                            <th>الحالة الحالية</th>
+                                            <th>إجراءات التحكم للشركة</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminRequestsTableBody">
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <nav aria-label="Page navigation" class="mt-4">
+                                <ul class="pagination justify-content-center mb-0" id="adminPagination">
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="pricesView" role="tabpanel">
+                        <div class="row">
+                            <div class="col-lg-4 mb-4">
+                                <div class="card custom-card p-4 shadow-sm bg-white">
+                                    <h5 class="fw-bold text-success mb-3 border-bottom pb-2"><i
+                                            class="bi bi-plus-circle me-1"></i>إضافة فئة جديدة للسيستم</h5>
+                                    <form id="addCategoryForm">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold">اسم فئة المخلفات</label>
+                                            <input type="text" id="catName" class="form-control"
+                                                placeholder="بلاستيك، ورق، زجاج، ألومنيوم..." required>
+                                        </div>
+                                        <div class="mb-4">
+                                            <label class="form-label fw-semibold">سعر الكيلو للعميل (بالجنيه)</label>
+                                            <div class="input-group">
+                                                <input type="number" id="catPrice" class="form-control"
+                                                    placeholder="مثال: 50" min="1" required>
+                                                <span class="input-group-text bg-light">ج.م</span>
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="btn btn-green w-100 fw-bold">حفظ ونشر السعر لايف
+                                            🚀</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="col-lg-8 mb-4">
+                                <div class="card custom-card p-4 shadow-sm bg-white">
+                                    <h5 class="fw-bold mb-3 text-dark border-bottom pb-2"><i
+                                            class="bi bi-currency-dollar me-1 text-warning"></i>قائمة أسعار الكيلو
+                                        الحالية بالسيستم</h5>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>اسم فئة المخلفات</th>
+                                                    <th>سعر الكيلو الحالي</th>
+                                                    <th>التحكم</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="adminCategoriesTableBody">
+
+                                            </tbody>
+                                        </table>
+                                        <nav aria-label="Page navigation">
+                                            <ul id="adminCategoriesPagination"
+                                                class="pagination pagination-sm justify-content-center mt-3">
+                                            </ul>
+                                        </nav>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="../js/admin.js"></script>
+</body>
+
+</html>

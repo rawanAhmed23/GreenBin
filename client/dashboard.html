@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenBin - لوحة تحكم العميل</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: #198754 !important;
+        }
+
+        .card-product {
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+            border-radius: 12px;
+        }
+
+        .card-product:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 240px;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">🌱 GreenBin</a>
+            <button class="btn btn-outline-danger btn-sm" id="logoutBtn">تسجيل الخروج</button>
+        </div>
+    </nav>
+
+    <div class="container mb-5">
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="fw-bold text-success">أهلاً بك في GreenBin 👋</h2>
+                <p class="text-muted">اختر نوع المخلفات التي تريد إعادة تدويرها وابعت طلب تجميع فوراً.</p>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-lg-8">
+                <h4 class="fw-bold mb-3">أنواع المخلفات المتاحة للبيع:</h4>
+                <div id="categoriesContainer" class="row g-3">
+                    <div class="text-center my-4">
+                        <div class="spinner-border text-success" role="status">
+                            <span class="visually-hidden">جاري التحميل...</span>
+                        </div>
+                    </div>
+                </div>
+                <nav class="mt-4">
+                    <ul id="categoriesPagination"
+                        class="pagination justify-content-center-custom d-flex justify-content-center gap-2 base-pagination">
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card h-100 border-0 rounded-3 shadow-sm p-4 border bg-white">
+                    <h5 class="fw-bold text-dark mb-3 text-center">
+                        <i class="bi bi-pie-chart-fill text-success me-1"></i> إحصائيات مساهماتك المعتمدة
+                    </h5>
+                    <div class="chart-container d-flex align-items-center justify-content-center">
+                        <canvas id="clientPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-5">
+
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h4 class="fw-bold mb-0">تاريخ طلباتي السابقة</h4>
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="categoryFilter" class="text-muted small text-nowrap mb-0">
+                            <i class="bi bi-funnel-fill text-success"></i> تصفية بحسب:
+                        </label>
+                        <select id="categoryFilter" class="form-select form-select-sm" style="min-width: 150px;">
+                            <option value="all">كل الفئات</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-responsive bg-white p-3 rounded shadow-sm">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>نوع المخلفات</th>
+                                <th>الكمية</th>
+                                <th>إجمالي السعر المتوقع</th>
+                                <th>تاريخ التجميع المقترح</th>
+                                <th>حالة الطلب</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requestsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <nav class="mt-4 d-flex justify-content-center">
+                    <ul class="pagination pagination-sm mb-0 gap-1" id="clientPagination">
+                    </ul>
+                </nav>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal fade" id="orderModal" tabindex="-1" aria-labelledby="orderModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="orderModalLabel">إنشاء طلب تجميع جديدة</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <form id="orderForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label text-muted d-block">الفئة المختارة:</label>
+                            <span id="modalCategoryName" class="badge bg-success fs-6">ورق</span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="orderQuantity" class="form-label fw-semibold">الكمية (بالكيلوجرام):</label>
+                            <input type="number" class="form-control" id="orderQuantity" placeholder="مثال: 5" min="1"
+                                step="0.1" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="orderLocation" class="form-label fw-semibold">العنوان بالتفصيل للمندوب:</label>
+                            <input type="text" class="form-control" id="orderLocation"
+                                placeholder="المحافظة، الحي، اسم الشارع، رقم العمارة" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="orderPhone" class="form-label fw-semibold">رقم التليفون للتواصل:</label>
+                            <input type="tel" class="form-control" id="orderPhone" placeholder="01XXXXXXXXX" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="orderDate" class="form-label fw-semibold">التاريخ المقترح للاستلام:</label>
+                            <input type="date" class="form-control" id="orderDate" required>
+                        </div>
+
+                        <div class="p-3 bg-light rounded text-center border">
+                            <span class="text-muted d-block mb-1">إجمالي المبلغ المقدر لردّه إليك:</span>
+                            <h3 class="fw-bold text-success mb-0"><span id="totalPriceDisplay">0</span> جنيه</h3>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-success">تأكيد وإرسال الطلب</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 start-0 p-3" style="z-index: 1100">
+        <div id="greenBinToast" class="toast align-items-center text-white bg-success border-0 shadow-lg" role="alert"
+            aria-live="assertive" aria-atomic="true" data-bs-delay="8000">
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center fs-6">
+                    <i class="bi bi-bell-fill me-2 fs-5"></i>
+                    <span id="toastMessage">📌 رسالة الإشعار</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                    aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="../js/client.js"></script>
+
+</body>
+
+</html>
